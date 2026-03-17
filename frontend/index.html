@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartStock | Zepto Grocery Clone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="navbar sticky-top">
+        <div class="container-fluid d-flex align-items-center py-1 px-3">
+            <!-- Logo -->
+            <div class="zepto-logo me-4" onclick="location.href='index.html'" style="cursor: pointer;">zepto</div>
+
+            <!-- Location -->
+            <div class="d-flex align-items-center me-4" onclick="showLocationModal()" style="cursor: pointer;">
+                <div class="d-flex flex-column">
+                    <span class="fw-bold" style="font-size: 0.85rem; line-height: 1;">Delivery in 7 Mins</span>
+                    <span id="user-location" class="text-muted text-truncate"
+                        style="max-width: 120px; font-size: 0.75rem;">BTM Layout ▼</span>
+                </div>
+            </div>
+
+            <!-- Search Bar (Now inside Navbar) -->
+            <div class="search-container flex-grow-1">
+                <div class="position-relative">
+                    <img src="https://img.icons8.com/material-rounded/20/9BA3AF/search.png" class="position-absolute"
+                        style="left: 14px; top: 12px;">
+                    <input type="text" id="main-search" class="form-control search-input"
+                        placeholder="Search for 'milk', 'chips' or 'maggi'">
+                </div>
+            </div>
+
+            <!-- Action Icons -->
+            <div class="d-flex align-items-center ms-4">
+                <div class="position-relative me-4 d-flex flex-column align-items-center dropdown" style="cursor: pointer;">
+                    <div id="notification-dropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="https://img.icons8.com/ios/50/F97316/appointment-reminders--v1.png" id="notification-icon" style="width: 24px; height: 24px;">
+                        <span id="notification-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.5rem; display: none;">0</span>
+                        <span style="font-size: 0.7rem; font-weight: 600; color: var(--primary-orange);">Alerts</span>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="notification-dropdown" id="notification-list" style="width: 300px; max-height: 400px; overflow-y: auto;">
+                        <li><span class="dropdown-item-text text-muted small p-3">No new notifications</span></li>
+                    </ul>
+                </div>
+                <div class="me-4 d-flex flex-column align-items-center" onclick="showOtpModal()"
+                    style="cursor: pointer;">
+                    <img src="https://img.icons8.com/material-outlined/24/F97316/user.png" id="profile-icon">
+                    <span style="font-size: 0.7rem; font-weight: 600; color: var(--primary-orange);">Login</span>
+                </div>
+                <div class="position-relative d-flex flex-column align-items-center" onclick="location.href='cart.html'"
+                    style="cursor: pointer;">
+                    <img src="https://img.icons8.com/material-outlined/24/F97316/shopping-cart.png">
+                    <span id="cart-badge"
+                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-zepto"
+                        style="font-size: 0.6rem; display: none; background: var(--primary-orange) !important;">0</span>
+                    <span style="font-size: 0.7rem; font-weight: 600; color: var(--primary-orange);">Cart</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+    <div class="container-fluid mt-4 mb-5 pb-4 px-3">
+        <div class="hero-banner mb-5 rounded-4 shadow-lg">
+            <div class="hero-content-overlay d-flex flex-column align-items-start justify-content-center text-start p-4 p-md-5">
+                <span class="badge bg-white text-dark mb-3 px-3 py-2 rounded-pill shadow-sm" style="font-weight: 800; letter-spacing: 1px;">🚀 EXPRESS DELIVERY</span>
+                <h1 class="display-4 fw-bold mb-3" style="color: white; line-height: 1.2; text-shadow: 0 4px 12px rgba(0,0,0,0.5);">Fresh Groceries,<br>Delivered in <span class="image-clipped-text">Minutes.</span></h1>
+                <p class="text-white-50 mb-4 fs-5" style="max-width: 600px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">Get the freshest produce and everyday essentials at your doorstep.</p>
+                <button class="btn btn-zepto btn-lg px-5 shadow border-0" onclick="document.getElementById('products-container').scrollIntoView({behavior: 'smooth'})">Shop Now</button>
+            </div>
+        </div>
+
+        <!-- Categories Carousel -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold mb-0" style="font-size: 1.2rem; letter-spacing: 0.5px;">Explore Categories</h5>
+        </div>
+        <div class="category-carousel mb-5" id="categories-carousel" style="padding: 10px 0;">
+            <!-- Rendered by JS -->
+        </div>
+
+        <!-- Flash Sales -->
+        <div class="flash-sale-wrapper">
+            <div class="flash-header-premium">
+                <h6 class="flash-title-premium mb-0">⚡ Flash Sales</h6>
+                <div class="small fw-bold text-muted">Limited Time Offer</div>
+            </div>
+            <div class="flash-sale-carousel mb-0 px-2 pb-3" id="flash-sales-container"
+                style="display: flex; overflow-x: auto; gap: 1.5rem; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Featured Products -->
+        <div class="d-flex justify-content-between align-items-end mb-4 mt-5">
+            <div>
+                <h5 class="fw-bold mb-1" style="font-size: 1.2rem; letter-spacing: 0.5px;">Trending Near You</h5>
+                <p class="text-muted small mb-0">Handpicked items mapped to your location</p>
+            </div>
+            <button class="btn btn-outline-danger px-4 py-2" style="border-radius: 12px; font-weight: 700;">View All</button>
+        </div>
+        <div class="row g-4" id="products-container">
+            <!-- Rendered by JS -->
+        </div>
+
+        <div class="mt-5 text-center">
+            <p class="text-muted small">SmartStock Enterprise - v1.2.0</p>
+        </div>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div class="modal fade" id="otpModal" tabindex="-1">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content p-0 overflow-hidden shadow-lg border-0 rounded-4">
+                
+                <!-- 1. Landing View (Choice) -->
+                <div class="modal-body text-center p-4" id="otp-view-landing">
+                    <img src="https://img.icons8.com/color/72/000000/shop.png" class="mb-3">
+                    <h5 class="fw-bold">SmartStock</h5>
+                    <p class="text-muted small mb-4">Choose an option to continue</p>
+                    <button class="btn btn-zepto w-100 py-3 mb-3" onclick="handleChoice('login')">Login to Account</button>
+                    <button class="btn btn-outline-zepto w-100 py-3 mb-4" onclick="handleChoice('signup')">Create New Account</button>
+                    <div class="mt-2 pt-3 border-top">
+                        <a href="admin-login.html" class="text-decoration-none small text-muted hover-orange">Access Admin Panel</a>
+                    </div>
+                </div>
+
+                <!-- 2. LOGIN VIEW: Phone Only -->
+                <div class="modal-body text-center p-4 d-none" id="otp-view-login">
+                    <img src="https://img.icons8.com/color/72/000000/checked-user-male.png" class="mb-3">
+                    <h5 class="fw-bold">Welcome Back</h5>
+                    <p class="text-muted small mb-4">Login with your phone number</p>
+                    <div class="input-group mb-4 border rounded-3 overflow-hidden">
+                        <span class="input-group-text bg-light border-0 px-3">+91</span>
+                        <input type="tel" id="login-phone-only" class="form-control border-0 py-2" placeholder="Phone Number">
+                    </div>
+                    <button class="btn btn-zepto w-100 py-3 mb-2" onclick="handleAuthStart('login')">Send OTP</button>
+                    <button class="btn btn-link text-muted small" onclick="switchView('otp-view-landing')">Back</button>
+                </div>
+
+                <!-- 3. SIGNUP VIEW: Phone, Name, Email -->
+                <div class="modal-body text-center p-4 d-none" id="otp-view-signup">
+                    <img src="https://img.icons8.com/color/72/000000/add-user-male.png" class="mb-3">
+                    <h5 class="fw-bold">Start Your Journey</h5>
+                    <p class="text-muted small mb-4">Join SmartStock today</p>
+                    <div class="input-group mb-2 border rounded-3 overflow-hidden">
+                        <span class="input-group-text bg-light border-0 px-3">+91</span>
+                        <input type="tel" id="signup-phone" class="form-control border-0 py-2" placeholder="Phone Number">
+                    </div>
+                    <input type="text" id="signup-name" class="form-control mb-2 py-2 border rounded-3" placeholder="Full Name">
+                    <input type="email" id="signup-email" class="form-control mb-4 py-2 border rounded-3" placeholder="Email Address">
+                    <button class="btn btn-zepto w-100 py-3 mb-2" onclick="handleAuthStart('signup')">Continue Signup</button>
+                    <button class="btn btn-link text-muted small" onclick="switchView('otp-view-landing')">Back</button>
+                </div>
+
+                <!-- 4. OTP Verification View -->
+                <div class="modal-body text-center p-4 d-none" id="otp-view-otp">
+                    <h5 class="fw-bold">Verify OTP</h5>
+                    <p class="text-muted small mb-4">Code sent to +91 <span id="display-phone"></span></p>
+                    <div class="d-flex justify-content-center mb-4">
+                        <input type="text" maxlength="1" class="otp-input" onkeyup="moveFocus(this, 'next')">
+                        <input type="text" maxlength="1" class="otp-input" onkeyup="moveFocus(this, 'next')">
+                        <input type="text" maxlength="1" class="otp-input" onkeyup="moveFocus(this, 'next')">
+                        <input type="text" maxlength="1" class="otp-input" onkeyup="moveFocus(this, 'prev')">
+                    </div>
+                    <button class="btn btn-zepto w-100 py-3 mb-3" onclick="verifyOtp()">Confirm Identity</button>
+                    <button class="btn btn-link text-zepto small text-decoration-none" onclick="resendOtp()">Resend Code</button>
+                    <br>
+                    <button class="btn btn-link text-muted extra-small" onclick="goBackFromOtp()">Change Details</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="location.href='index.html'">
+            <img src="https://img.icons8.com/material-rounded/24/F97316/home.png"><br>Home
+        </div>
+        <div class="nav-item" id="nav-cart" onclick="location.href='cart.html'">
+            <img src="https://img.icons8.com/material-rounded/24/6B7280/shopping-cart.png"><br>Cart
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SmartStock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="navbar sticky-top">
+        <div class="container-fluid d-flex align-items-center py-1 px-3">
+            <div class="zepto-logo me-4" onclick="location.href='index.html'" style="cursor: pointer;">zepto</div>
+            <div class="d-flex align-items-center me-auto">
+                <h5 class="mb-0 fw-bold admin-card-header" style="font-size: 1.1rem;">Enterprise Admin
+                    Dashboard</h5>
+            </div>
+            <div class="d-flex align-items-center">
+                <span id="live-indicator" class="badge bg-success me-3"
+                    style="font-size: 0.65rem; border-radius: 20px;">● SYSTEM LIVE</span>
+                <button class="btn btn-outline-danger fw-bold btn-sm px-4 py-2 me-2" onclick="location.href='index.html'"
+                    style="border-radius: 8px; border: 1px solid var(--primary-orange); font-size: 0.8rem;">View Store</button>
+                <button class="btn btn-zepto btn-sm px-4 py-2" onclick="logout()"
+                    style="border-radius: 8px; font-size: 0.8rem;">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4 mb-5 pb-5 px-3">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="fw-bold mb-1" id="stat-products">0</h3>
+                        <div class="text-muted small fw-bold text-uppercase"
+                            style="letter-spacing: 0.5px; font-size: 0.65rem;">Total SKUs</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="fw-bold mb-1 text-danger" id="stat-low-stock">0</h3>
+                        <div class="text-muted small fw-bold text-uppercase"
+                            style="letter-spacing: 0.5px; font-size: 0.65rem;">Critical Stock</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="fw-bold mb-1" style="color: var(--primary-orange);" id="stat-active-locks">0</h3>
+                        <div class="text-muted small fw-bold text-uppercase"
+                            style="letter-spacing: 0.5px; font-size: 0.65rem;">Active Locks</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="fw-bold mb-1 text-success" id="stat-revenue">₹0</h3>
+                        <div class="text-muted small fw-bold text-uppercase"
+                            style="letter-spacing: 0.5px; font-size: 0.65rem;">Total Revenue</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Inventory Management -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                            <h6 class="fw-bold mb-0 admin-card-header">Inventory Management</h6>
+                            <div class="d-flex align-items-center gap-2" style="max-width: 450px; flex-grow: 1;">
+                                <div class="position-relative flex-grow-1">
+                                    <img src="https://img.icons8.com/material-rounded/20/9BA3AF/search.png" 
+                                         class="position-absolute" style="left: 12px; top: 10px;">
+                                    <input type="text" class="form-control form-control-sm search-input"
+                                        placeholder="Filter SKU..." id="sku-filter"
+                                        style="height: 40px; font-size: 0.85rem; padding-left: 40px; border-radius: 10px;">
+                                </div>
+                                <button class="btn btn-zepto btn-sm px-3 fw-bold text-nowrap"
+                                    style="height: 40px; border-radius: 10px; font-size: 0.8rem;" 
+                                    onclick="showAddProductModal()">+ Add Product</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr
+                                        style="font-size: 0.75rem; color: var(--zepto-muted); text-transform: uppercase;">
+                                        <th class="ps-4">Product</th>
+                                        <th>Category</th>
+                                        <th>Stock</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-list" style="font-size: 0.9rem;">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5">
+                                            <div class="spinner-border text-secondary spinner-border-sm me-2"></div>
+                                            Loading inventory...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Orders Fulfillment -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-4 admin-card-header">Fulfillment Queue</h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr style="font-size: 0.75rem; color: var(--zepto-muted); text-transform: uppercase;">
+                                        <th class="ps-4">Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Address</th>
+                                        <th>Method</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Fulfill</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-list" style="font-size: 0.9rem;">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted small">No active orders.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coupon Management -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                            <h6 class="fw-bold mb-0 admin-card-header">Coupon Management</h6>
+                            <button class="btn btn-zepto btn-sm px-3 fw-bold text-nowrap"
+                                style="height: 40px; border-radius: 10px; font-size: 0.8rem;" 
+                                onclick="showAddCouponModal()">+ Add Coupon</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr style="font-size: 0.75rem; color: var(--zepto-muted); text-transform: uppercase;">
+                                        <th class="ps-4">Code</th>
+                                        <th>Discount %</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="coupon-list" style="font-size: 0.9rem;">
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted small">Loading coupons...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Activity Log -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-4" style="font-size: 0.95rem;">Recent Activity Log</h6>
+                        <div id="audit-logs" style="max-height: 400px; overflow-y: auto;">
+                            <p class="text-muted small text-center py-4">No recent activity detected.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Atomic Engine V2 -->
+                <div class="card border-0 text-white shadow-sm"
+                    style="background: linear-gradient(135deg, var(--primary-orange-dark) 0%, var(--primary-orange) 100%); border-radius: 12px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Atomic Engine V2</h6>
+                        </div>
+                        <p class="small opacity-75 mb-4">Consistency-first inventory protection preventing race
+                            conditions during checkout.</p>
+
+                        <div class="border-top border-white border-opacity-25 pt-3">
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="small opacity-75">Active Locks</span>
+                                <span class="fw-bold" id="engine-active-locks">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="small opacity-75">Critical Stock Items</span>
+                                <span class="fw-bold" id="engine-low-stock">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="small opacity-75">Strategy</span>
+                                <span class="badge bg-white text-dark fw-bold"
+                                    style="font-size: 0.65rem;">PEARL-CONSISTENT</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Global Settings -->
+                <div class="card border-0 shadow-sm mt-4" style="border-radius: 12px;">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-4" style="font-size: 0.95rem;">Flash Sale Configuration</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Flash Sale End Time</label>
+                            <input type="datetime-local" id="config-flash-end" class="form-control bg-light border-0">
+                            <div id="current-flash-display" class="small text-muted mt-1">Loading current setting...</div>
+                        </div>
+                        <button class="btn btn-zepto btn-sm w-100 py-2 fw-bold" onclick="updateFlashSaleTimer()" style="border-radius: 8px;">Update Timer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Refill Modal -->
+    <div class="modal fade" id="refillModal" tabindex="-1">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-body p-4 text-center">
+                    <h5 class="fw-bold mb-3">Refill Stock</h5>
+                    <p class="text-muted small mb-4" id="refill-prod-name">Product Name</p>
+                    <input type="hidden" id="refill-product-id">
+                    <div class="input-group mb-3">
+                        <span class="input-group-text bg-light border-0">QTY</span>
+                        <input type="number" id="refill-qty" class="form-control border-0 bg-light" placeholder="0">
+                    </div>
+                    <button class="btn btn-zepto w-100 py-3 rounded-4 fw-bold" onclick="submitRefill()">Update
+                        Inventory</button>
+                    <button class="btn btn-link text-muted small mt-2 w-100 text-decoration-none"
+                        data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal fade" id="addProductModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0">Add New Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="addProductForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Product Name</label>
+                            <input type="text" id="add-name" class="form-control bg-light border-0" required>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted">Price (₹)</label>
+                                <input type="number" step="0.01" id="add-price" class="form-control bg-light border-0"
+                                    required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-muted">Initial Stock</label>
+                                <input type="number" id="add-stock" class="form-control bg-light border-0" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Category</label>
+                            <input type="text" id="add-category" class="form-control bg-light border-0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Image URL</label>
+                            <input type="url" id="add-img" class="form-control bg-light border-0" required>
+                        </div>
+                        <div class="form-check form-switch mb-4">
+                            <input class="form-check-input" type="checkbox" id="add-flash">
+                            <label class="form-check-label small fw-bold text-muted" for="add-flash">Flash Sale
+                                Item</label>
+                        </div>
+                        <button type="button" class="btn btn-zepto w-100 py-3 rounded-4 fw-bold"
+                            onclick="submitAddProduct()">Create Product</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Coupon Modal -->
+    <div class="modal fade" id="addCouponModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <h5 class="fw-bold mb-0">Add New Coupon</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="addCouponForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Coupon Code</label>
+                            <input type="text" id="add-coupon-code" class="form-control bg-light border-0 text-uppercase" placeholder="e.g. SUMMER50" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">Discount Percentage (%)</label>
+                            <input type="number" id="add-coupon-pct" class="form-control bg-light border-0" placeholder="e.g. 10" max="100" min="1" required>
+                        </div>
+                        <button type="button" class="btn btn-zepto w-100 py-3 rounded-4 fw-bold"
+                            onclick="submitAddCoupon()">Create Coupon</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+    async function loadAdminUI() {
+            const role = localStorage.getItem('userRole');
+            if (role !== 'ADMIN') {
+                location.href = 'admin-login.html';
+                return;
+            }
+
+            const list = document.getElementById('inventory-list');
+            const ordersList = document.getElementById('orders-list');
+            if (!list) return;
+
+            try {
+                // Fetch Dashboard Stats
+                const statsRes = await fetch(`${API_URL}/admin/dashboard`);
+                const stats = await statsRes.json();
+                document.getElementById('stat-products').innerText = stats.totalProducts;
+                document.getElementById('stat-low-stock').innerText = stats.lowStockCount;
+                document.getElementById('stat-active-locks').innerText = stats.activeLocks;
+
+                // Fetch Analytics
+                const analyticRes = await fetch(`${API_URL}/admin/analytics`);
+                const analytics = await analyticRes.json();
+                document.getElementById('stat-revenue').innerText = `₹${Math.round(analytics.totalRevenue)}`;
+
+                // Update Atomic Engine V2 card with live stats
+                document.getElementById('engine-active-locks').innerText = stats.activeLocks;
+                document.getElementById('engine-low-stock').innerText = stats.lowStockCount;
+
+                // Fetch Products
+                const prodRes = await fetch(`${API_URL}/products`);
+                const products = await prodRes.json();
+
+                // Fetch Orders
+                const orderRes = await fetch(`${API_URL}/admin/orders`);
+                const orders = await orderRes.json();
+
+                // Fetch Audits
+                const auditRes = await fetch(`${API_URL}/admin/audits`);
+                const audits = await auditRes.json();
+
+                // Fetch Coupons
+                const couponRes = await fetch(`${API_URL}/admin/coupons`);
+                const coupons = await couponRes.json();
+
+                // Render Products Table
+                window.adminProducts = products; // Store for modal
+                list.innerHTML = products.map(p => `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="${p.img}" width="36" height="36" class="rounded me-3" style="object-fit: contain; background: #f8f9fa;">
+                                <span class="fw-bold">${p.name}</span>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-light text-dark fw-500" style="font-size: 0.7rem;">${p.category}</span></td>
+                        <td><span class="fw-bold">${p.stock}</span></td>
+                        <td>
+                            ${p.stock < 10 ? '<span class="text-danger small fw-bold">CRITICAL</span>' : p.stock < 20 ? '<span class="text-warning small fw-bold">LOW</span>' : '<span class="text-success small fw-bold">STABLE</span>'}
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-danger shadow-sm px-3 me-2" style="border-radius: 8px; font-size: 0.7rem;" onclick="deleteProduct(${p.id}, '${p.name.replace(/'/g, "\\'")}')">Remove</button>
+                            <button class="btn btn-sm btn-zepto shadow-sm px-3" style="border-radius: 8px; font-size: 0.7rem;" onclick="showRefillModal(${p.id})">Refill</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Render Orders Table
+                if (orders.length === 0) {
+                    ordersList.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted small">No active orders in queue.</td></tr>`;
+                } else {
+                    ordersList.innerHTML = orders.map(o => `
+                        <tr>
+                            <td class="ps-4">#${o.id}</td>
+                            <td>${o.phone}</td>
+                            <td class="small" style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${o.address || 'No address'}">
+                                ${o.address || '<span class="text-muted italic">No address provided</span>'}
+                            </td>
+                            <td><span class="badge ${o.paymentMethod === 'COD' ? 'bg-secondary' : 'bg-orange'} px-2 py-1" style="font-size: 0.6rem;">${o.paymentMethod || 'RAZORPAY'}</span></td>
+                            <td class="fw-bold">₹${o.total}</td>
+                            <td><span class="badge ${o.status === 'PAID' ? 'bg-success text-white' : (o.status === 'PLACED' ? 'bg-info text-dark' : 'bg-warning text-dark')} px-3 py-2" style="font-size: 0.65rem; border-radius: 6px;">${o.status.replace(/_/g, ' ')}</span></td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-zepto px-3" style="font-size: 0.7rem; border-radius: 8px;" onclick="advanceOrder(${o.id}, '${o.status}')">
+                                    ${o.status === 'PAID' ? 'Deliver' : 'Ship'}
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                // Render Audits
+                const auditLog = document.getElementById('audit-logs');
+                if (audits.length === 0) {
+                    auditLog.innerHTML = `<p class="text-muted small">No recent activity.</p>`;
+                } else {
+                    auditLog.innerHTML = audits.slice(0, 10).map(a => {
+                        const pName = products.find(p => p.id === a.productId)?.name || 'Unknown Product';
+                        const isRefill = a.action === 'REFILL';
+                        const colorClass = isRefill ? 'bg-success' : 'bg-warning';
+                        const actionText = isRefill ? `Refilled ${pName}` : `Sale: ${pName}`;
+                        const sign = a.qtyChange > 0 ? '+' : '';
+
+                        return `
+                        <div class="d-flex mb-3 pb-3 border-bottom">
+                            <div class="${colorClass} rounded-circle me-3" style="width: 10px; height: 10px; margin-top: 6px;"></div>
+                            <div>
+                                <p class="mb-0 fw-bold" style="font-size: 0.85rem;">${actionText}</p>
+                                <p class="text-muted mb-0" style="font-size: 0.75rem;">${sign}${a.qtyChange} units • ${a.adminPhone} • ${new Date(a.timestamp).toLocaleTimeString()}</p>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+
+                // Render Coupons Table
+                const couponList = document.getElementById('coupon-list');
+                if (coupons.length === 0) {
+                    couponList.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted small">No active coupons.</td></tr>`;
+                } else {
+                    couponList.innerHTML = coupons.map(c => `
+                        <tr>
+                            <td class="ps-4 fw-bold text-uppercase d-flex align-items-center gap-2">
+                                <span class="badge bg-light text-dark border">${c.code}</span>
+                            </td>
+                            <td class="fw-bold text-success">${c.discountPercentage}%</td>
+                            <td>
+                                ${c.active ? '<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">Active</span>' : '<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1">Inactive</span>'}
+                            </td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-outline-danger shadow-sm px-3" style="border-radius: 8px; font-size: 0.7rem;" onclick="deleteCoupon(${c.id}, '${c.code}')">Delete</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+            } catch (err) {
+                console.error("Failed to load admin data:", err);
+                list.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Server communication error.</td></tr>`;
+            }
+        }
+
+        async function advanceOrder(id, currentStatus) {
+            let nextStatus = (currentStatus === 'PLACED') ? 'SHIPPED' : (currentStatus === 'PAID' ? 'DELIVERED' : 'PAID');
+            try {
+                const res = await fetch(`${API_URL}/admin/orders/${id}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: nextStatus })
+                });
+                if (res.ok) {
+                    loadAdminUI();
+                }
+            } catch (err) { alert('Failed to update order'); }
+        }
+
+        function showRefillModal(id) {
+            if (!window.adminProducts) return;
+            const p = window.adminProducts.find(x => x.id === id);
+            document.getElementById('refill-product-id').value = id;
+            document.getElementById('refill-prod-name').innerText = p.name;
+            new bootstrap.Modal(document.getElementById('refillModal')).show();
+        }
+
+        async function submitRefill() {
+            const id = parseInt(document.getElementById('refill-product-id').value);
+            const qty = parseInt(document.getElementById('refill-qty').value);
+
+            try {
+                const res = await fetch(`${API_URL}/admin/refill`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        productId: id,
+                        qty: qty,
+                        adminPhone: 'Admin Dashboard'
+                    })
+                });
+
+                if (res.ok) {
+                    location.reload();
+                } else {
+                    alert('Failed to refill stock');
+                }
+            } catch (err) {
+                console.error("Refill error:", err);
+                alert("Connection failed.");
+            }
+        }
+
+        function showAddProductModal() {
+            document.getElementById('addProductForm').reset();
+            new bootstrap.Modal(document.getElementById('addProductModal')).show();
+        }
+
+        async function submitAddProduct() {
+            const product = {
+                name: document.getElementById('add-name').value,
+                price: parseFloat(document.getElementById('add-price').value),
+                stock: parseInt(document.getElementById('add-stock').value),
+                category: document.getElementById('add-category').value,
+                img: document.getElementById('add-img').value,
+                flash: document.getElementById('add-flash').checked
+            };
+
+            // Basic validation
+            if (!product.name || isNaN(product.price) || isNaN(product.stock) || !product.category || !product.img) {
+                alert("Please fill in all required fields correctly.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(product)
+                });
+
+                if (res.ok) {
+                    // Hide modal and reload UI to show new product
+                    bootstrap.Modal.getInstance(document.getElementById('addProductModal')).hide();
+                    loadAdminUI();
+                } else {
+                    alert('Failed to add product');
+                }
+            } catch (err) {
+                console.error("Add product error:", err);
+                alert("Connection failed.");
+            }
+        }
+
+        async function deleteProduct(id, name) {
+            if (!confirm(`Are you sure you want to completely remove "${name}" from the inventory? This action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/products/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (res.ok) {
+                    loadAdminUI(); // Refresh the table
+                } else {
+                    alert('Failed to delete product. It may have already been removed.');
+                }
+            } catch (err) {
+                console.error("Delete product error:", err);
+                alert("Connection failed while trying to delete product.");
+            }
+        }
+
+        // --- COUPON MANAGEMENT --- //
+
+        function showAddCouponModal() {
+            document.getElementById('addCouponForm').reset();
+            new bootstrap.Modal(document.getElementById('addCouponModal')).show();
+        }
+
+        async function submitAddCoupon() {
+            const coupon = {
+                code: document.getElementById('add-coupon-code').value.toUpperCase(),
+                discountPercentage: parseFloat(document.getElementById('add-coupon-pct').value),
+                active: true
+            };
+
+            if (!coupon.code || isNaN(coupon.discountPercentage) || coupon.discountPercentage <= 0 || coupon.discountPercentage >= 100) {
+                alert("Please enter a valid code and a discount between 1% and 99%.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/admin/coupons`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(coupon)
+                });
+
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('addCouponModal')).hide();
+                    loadAdminUI();
+                } else {
+                    const data = await res.json();
+                    alert(data.message || 'Failed to add coupon. Code may already exist.');
+                }
+            } catch (err) {
+                console.error("Add coupon error:", err);
+                alert("Connection failed.");
+            }
+        }
+
+        async function deleteCoupon(id, code) {
+            if (!confirm(`Are you sure you want to permanently delete coupon "${code}"?`)) return;
+
+            try {
+                const res = await fetch(`${API_URL}/admin/coupons/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    loadAdminUI();
+                } else {
+                    alert('Failed to delete coupon.');
+                }
+            } catch (err) {
+                console.error("Delete coupon error:", err);
+                alert("Connection failed while trying to delete coupon.");
+            }
+        }
+
+        async function loadSettings() {
+            try {
+                const res = await fetch(`${API_URL}/settings/flash_sale_end`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const date = new Date(data.value);
+                    document.getElementById('current-flash-display').innerText = `Current: ${date.toLocaleString()}`;
+                    
+                    // Format for datetime-local input (YYYY-MM-DDTHH:mm)
+                    const tzOffset = date.getTimezoneOffset() * 60000;
+                    const localISOTime = new Date(date.getTime() - tzOffset).toISOString().slice(0, 16);
+                    document.getElementById('config-flash-end').value = localISOTime;
+                }
+            } catch (err) {
+                console.error("Load settings error:", err);
+            }
+        }
+
+        async function updateFlashSaleTimer() {
+            const val = document.getElementById('config-flash-end').value;
+            if (!val) {
+                alert("Please select a date and time.");
+                return;
+            }
+
+            const isoVal = new Date(val).toISOString();
+            const adminPhone = localStorage.getItem('userPhone');
+
+            try {
+                const res = await fetch(`${API_URL}/settings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        key: 'flash_sale_end',
+                        value: isoVal,
+                        adminPhone: adminPhone
+                    })
+                });
+
+                if (res.ok) {
+                    alert("Flash sale end time updated successfully!");
+                    loadSettings();
+                } else {
+                    const data = await res.json();
+                    alert(data.message || "Failed to update timer.");
+                }
+            } catch (err) {
+                console.error("Update timer error:", err);
+                alert("Connection failed.");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('userPhone');
+            localStorage.removeItem('userRole');
+            location.href = 'index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAdminUI();
+            loadSettings();
+        });
+    </script>
+</body>
+
+</html>

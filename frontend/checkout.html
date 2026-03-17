@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | SmartStock</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="navbar sticky-top">
+        <div class="container-fluid d-flex align-items-center py-1 px-3">
+            <div class="zepto-logo me-4" onclick="location.href='index.html'" style="cursor: pointer;">zepto</div>
+            <div class="d-flex align-items-center me-auto" onclick="location.href='cart.html'" style="cursor: pointer;">
+                <img src="https://img.icons8.com/material-rounded/20/F97316/back.png" class="me-2">
+                <h5 class="mb-0 fw-bold" style="color: var(--primary-orange); font-size: 1.1rem;">Checkout</h5>
+            </div>
+            <div class="position-relative d-flex flex-column align-items-center" onclick="location.href='cart.html'"
+                style="cursor: pointer;">
+                <img src="https://img.icons8.com/material-outlined/24/F97316/shopping-cart.png">
+                <span id="cart-badge"
+                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-zepto"
+                    style="font-size: 0.6rem; display: none; background: var(--primary-orange) !important;">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4 mb-5 pb-5 px-3">
+        <div class="product-card checkout-card mb-3">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-3" style="font-size: 0.9rem; color: var(--zepto-text);">Delivery Address</h6>
+                <div class="d-flex align-items-start">
+                    <div class="p-2 me-3" style="background: rgba(249, 115, 22, 0.1); border-radius: 8px;">
+                        <img src="https://img.icons8.com/material-rounded/24/F97316/marker.png">
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="mb-1 fw-bold" style="font-size: 0.85rem; color: var(--text-main);">Delivery Location</p>
+                        <textarea id="address-input" class="form-control border-0 bg-light p-2" rows="2" 
+                            style="font-size: 0.8rem; border-radius: 8px; resize: none;" 
+                            placeholder="Enter your full address here...">Flat 402, Green Apartments, Bangalore</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card checkout-card mb-3">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-3" style="font-size: 0.9rem; color: var(--zepto-text);">Coupons & Offers</h6>
+                <div class="d-flex gap-2">
+                    <input type="text" id="coupon-input" class="form-control border-0 bg-light" placeholder="Enter Code (e.g. SAVE10)" style="font-size: 0.8rem; border-radius: 8px;">
+                    <button class="btn btn-zepto btn-sm px-3" onclick="applyCoupon()" style="border-radius: 8px; font-size: 0.75rem;">Apply</button>
+                </div>
+                <div id="coupon-message" class="small mt-2" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="product-card checkout-card mb-3">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-3" style="font-size: 0.9rem; color: var(--zepto-text);">Loyalty Rewards</h6>
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <img src="https://img.icons8.com/flat-round/24/000000/star.png" class="me-2">
+                        <div>
+                            <p class="mb-0 fw-bold" style="font-size: 0.85rem;" id="loyalty-balance">Points: 0</p>
+                            <p class="mb-0 text-muted small" style="font-size: 0.65rem;">1 Point = ₹1 Discount</p>
+                        </div>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="use-loyalty" onchange="calculateBill()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card checkout-card mb-3">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-3" style="font-size: 0.9rem; color: var(--zepto-text);">Payment Method</h6>
+                <div class="form-check d-flex align-items-center p-0 mb-3">
+                    <input class="form-check-input me-2 ms-0 mt-0" type="radio" name="payment" id="razorpay" checked
+                        style="width: 1.2rem; height: 1.2rem;">
+                    <label class="form-check-label d-flex align-items-center fw-bold" for="razorpay"
+                        style="font-size: 0.85rem; color: var(--text-main);">
+                        <img src="https://razorpay.com/favicon.png" class="me-2" width="20"> Razorpay Online
+                    </label>
+                </div>
+                <div class="form-check d-flex align-items-center p-0">
+                    <input class="form-check-input me-2 ms-0 mt-0" type="radio" name="payment" id="cod"
+                        style="width: 1.2rem; height: 1.2rem;">
+                    <label class="form-check-label d-flex align-items-center fw-bold" for="cod"
+                        style="font-size: 0.85rem; color: var(--text-main);">
+                        <img src="https://img.icons8.com/material-rounded/20/F97316/cash-in-hand.png" class="me-2"> Cash on Delivery
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-card checkout-card">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-3" style="font-size: 0.9rem; color: var(--zepto-text);">Bill Summary</h6>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted" style="font-size: 0.85rem; color: var(--text-muted) !important;">Item Total</span>
+                    <span id="bill-total" class="fw-bold" style="font-size: 0.85rem; color: var(--text-main);">₹0</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted" style="font-size: 0.85rem; color: var(--text-muted) !important;">Delivery Charge</span>
+                    <span class="text-success fw-bold" style="font-size: 0.85rem; color: var(--primary-orange) !important;">FREE</span>
+                </div>
+                <div id="coupon-discount-row" class="justify-content-between mb-2" style="display: none;">
+                    <span class="text-success" style="font-size: 0.85rem;">Coupon Discount</span>
+                    <span id="coupon-discount-val" class="text-success fw-bold" style="font-size: 0.85rem;">-₹0</span>
+                </div>
+                <div id="loyalty-discount-row" class="justify-content-between mb-2" style="display: none;">
+                    <span class="text-success" style="font-size: 0.85rem;">Loyalty Points Used</span>
+                    <span id="loyalty-discount-val" class="text-success fw-bold" style="font-size: 0.85rem;">-₹0</span>
+                </div>
+                <hr style="border-top: 1px dashed rgba(255,255,255,0.1); background: transparent;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0" style="font-size: 1.1rem; color: var(--zepto-text);">Grand Total</h5>
+                    <h5 class="fw-bold mb-0" id="bill-grand-total"
+                        style="font-size: 1.1rem; color: var(--primary-orange);">₹0</h5>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-zepto w-100 btn-lg mt-4 py-3 rounded-4 shadow-lg border-0" onclick="handlePayment()" style="background: linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-orange-light) 100%); font-weight: 700; letter-spacing: 0.5px;">PAY & ORDER</button>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let appliedCoupon = null;
+        let availablePoints = 0;
+
+        async function loadLoyalty() {
+            if (!USER_PHONE) return;
+            try {
+                const res = await fetch(`${API_URL}/loyalty?phone=${USER_PHONE}`);
+                const data = await res.json();
+                availablePoints = data.points;
+                document.getElementById('loyalty-balance').innerText = `Points: ${availablePoints}`;
+            } catch (err) {}
+        }
+
+        async function applyCoupon() {
+            const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+            const msg = document.getElementById('coupon-message');
+            if(!code) return;
+
+            try {
+                const res = await fetch(`${API_URL}/coupons/validate?code=${code}`);
+                if (res.ok) {
+                    appliedCoupon = await res.json();
+                    msg.innerText = `Success! ${appliedCoupon.discountPercentage}% discount applied.`;
+                    msg.className = "small mt-2 text-success fw-bold";
+                    msg.style.display = "block";
+                    calculateBill();
+                } else {
+                    appliedCoupon = null;
+                    msg.innerText = "Invalid or expired coupon code.";
+                    msg.className = "small mt-2 text-danger";
+                    msg.style.display = "block";
+                    calculateBill();
+                }
+            } catch (err) { alert('Coupon validation failed'); }
+        }
+
+        async function calculateBill() {
+            if (state.products.length === 0) await fetchProducts();
+            if (USER_PHONE && state.cart.length === 0) await fetchCart();
+            if (availablePoints === 0) await loadLoyalty();
+
+            const selectedLockIds = JSON.parse(localStorage.getItem('selectedLockIds') || '[]');
+            if (selectedLockIds.length === 0) {
+                alert('No items selected for checkout.');
+                location.href = 'cart.html';
+                return;
+            }
+
+            let subtotal = 0;
+            const selectedItems = state.cart.filter(item => selectedLockIds.includes(item.id));
+            
+            selectedItems.forEach(item => {
+                const p = state.products.find(x => x.id === item.productId);
+                if (p) subtotal += p.price * item.qty;
+            });
+
+            let discount = 0;
+            if (appliedCoupon) {
+                discount = (subtotal * appliedCoupon.discountPercentage) / 100;
+                document.getElementById('coupon-discount-row').style.display = 'flex';
+                document.getElementById('coupon-discount-val').innerText = `-₹${discount.toFixed(2)}`;
+            } else {
+                document.getElementById('coupon-discount-row').style.display = 'none';
+            }
+
+            let loyaltyDiscount = 0;
+            if (document.getElementById('use-loyalty').checked) {
+                loyaltyDiscount = Math.min(subtotal - discount, availablePoints);
+                document.getElementById('loyalty-discount-row').style.display = 'flex';
+                document.getElementById('loyalty-discount-val').innerText = `-₹${loyaltyDiscount}`;
+            } else {
+                document.getElementById('loyalty-discount-row').style.display = 'none';
+            }
+
+            const grandTotal = subtotal - discount - loyaltyDiscount;
+
+            document.getElementById('bill-total').innerText = '₹' + subtotal;
+            document.getElementById('bill-grand-total').innerText = '₹' + grandTotal.toFixed(2);
+            localStorage.setItem('cartTotal', grandTotal.toFixed(2));
+            localStorage.setItem('pointsToUse', loyaltyDiscount);
+        }
+
+        async function handlePayment() {
+            if (!USER_PHONE) return alert('Please login first!');
+
+            let total = localStorage.getItem('cartTotal') || 0;
+            if (total == 0) return alert('Your cart is empty!');
+
+            alert('Initiating Secure Razorpay Payment...');
+
+            try {
+                const selectedLockIds = JSON.parse(localStorage.getItem('selectedLockIds') || '[]');
+                const selectedItems = state.cart.filter(item => selectedLockIds.includes(item.id));
+                const pointsUsed = parseInt(localStorage.getItem('pointsToUse') || '0');
+
+                const itemsList = selectedItems.map(item => {
+                    const p = state.products.find(x => x.id === item.productId);
+                    return { id: item.productId, name: p?.name, qty: item.qty, price: p?.price };
+                });
+
+                const paymentMethod = document.getElementById('cod').checked ? 'COD' : 'RAZORPAY';
+
+                const orderData = {
+                    phone: USER_PHONE,
+                    total: total,
+                    items: JSON.stringify(itemsList),
+                    lockIds: selectedLockIds,
+                    pointsUsed: pointsUsed,
+                    address: document.getElementById('address-input').value.trim(),
+                    paymentMethod: paymentMethod,
+                    couponCode: appliedCoupon ? appliedCoupon.code : null,
+                    razorpayOrderId: paymentMethod === 'RAZORPAY' ? ("pay_" + Math.random().toString(36).substr(2, 9)) : null
+                };
+
+                if (!orderData.address) return alert('Please enter a delivery address!');
+
+                const res = await fetch(`${API_URL}/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+
+                if (res.ok) {
+                    const msg = paymentMethod === 'COD' ? 'Order Placed! Please keep cash ready. Delivery in 7 Mins.' : 'Order Placed! You earned new Loyalty Points! Delivery in 7 Mins.';
+                    alert(msg);
+                    const selections = JSON.parse(localStorage.getItem('cartSelections') || '{}');
+                    selectedLockIds.forEach(id => delete selections[id]);
+                    localStorage.setItem('cartSelections', JSON.stringify(selections));
+                    localStorage.removeItem('selectedLockIds');
+                    localStorage.removeItem('cartTotal');
+                    localStorage.removeItem('pointsToUse');
+                    location.href = 'index.html';
+                } else {
+                    alert('Order failed.');
+                }
+            } catch (err) { alert('Server error'); }
+        }
+
+        document.addEventListener('DOMContentLoaded', calculateBill);
+    </script>
+</body>
+
+</html>
